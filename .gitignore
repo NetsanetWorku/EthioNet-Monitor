@@ -1,0 +1,51 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+
+# Database backups and dumps
+*.sql
+*.sql.gz
+*.dump
+
+# Private credentials
+secrets/
+credentials/
+*.key
+*.pem
+*.p12
+
+# Flutter generated files
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+build/
+.flutter-plugins-dependencies
+
+# Android generated files
+android/.gradle/
+android/local.properties
+android/key.properties
+*.jks
+*.keystore
+
+# IDE
+.vscode/
+.idea/
+
+# Operating system
+.DS_Store
+Thumbs.db
+# Allow the public TiDB TLS certificate
+!backend/certs/
+!backend/certs/isrgrootx1.pem
+
+# Flutter Android signing files
+mobile_app/android/local.properties
+mobile_app/android/key.properties

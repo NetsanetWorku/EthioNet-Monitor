@@ -1,0 +1,1291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EthioNet Monitor - Admin Dashboard</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='admin.css') }}">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+</head>
+
+<body>
+    <aside class="sidebar">
+        <h2>EthioNet</h2>
+        <p class="sidebar-subtitle">Network Monitor</p>
+        <nav>
+            <a class="active" href="/admin">Dashboard</a>
+            <a href="#reports">Network Reports</a>
+        </nav>
+        <div class="sidebar-footer">Administrator Panel</div>
+    </aside>
+
+    <main class="main-content">
+        <header class="topbar">
+            <div>
+                <h1>Admin Dashboard</h1>
+                <p>Monitor customer network problems and reports.</p>
+            </div>
+            <div class="header-actions">
+                <button id="refreshButton" onclick="loadReports()">Refresh Reports</button>
+
+                <form action="/admin/logout" method="POST">
+                    <button type="submit">Logout</button>
+                </form>
+            </div>
+        </header>
+
+        <section class="stats">
+            <div class="stat-card">
+                <p>Total Reports</p>
+                <h2 id="totalReports">0</h2>
+            </div>
+            <div class="stat-card">
+                <p>Pending Reports</p>
+                <h2 id="pendingReports">0</h2>
+            </div>
+            <div class="stat-card">
+                <p>Resolved Reports</p>
+                <h2 id="resolvedReports">0</h2>
+            </div>
+            <div class="stat-card">
+                <h3>High Confidence</h3>
+                <p id="highConfidenceReports">0</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Needs Review</h3>
+                <p id="needsReviewReports">0</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Low Confidence</h3>
+                <p id="lowConfidenceReports">0</p>
+            </div>
+        </section>
+        <!-- AI MODEL EVALUATION -->
+        <section class="reports-section" id="ai-evaluation">
+            <h2>AI Model Evaluation</h2>
+            <p id="aiModelInfo">Loading AI model evaluation...</p>
+
+            <div class="stats">
+                <div class="stat-card">
+                    <p>Training Examples</p>
+                    <h2 id="trainingExamples">0</h2>
+                </div>
+
+                <div class="stat-card">
+                    <p>Issue Categories</p>
+                    <h2 id="categoryCount">0</h2>
+                </div>
+
+                <div class="stat-card">
+                    <p>Accuracy</p>
+                    <h2 id="aiAccuracy">0%</h2>
+                </div>
+
+                <div class="stat-card">
+                    <p>Precision</p>
+                    <h2 id="aiPrecision">0%</h2>
+                </div>
+
+                <div class="stat-card">
+                    <p>Recall</p>
+                    <h2 id="aiRecall">0%</h2>
+                </div>
+
+                <div class="stat-card">
+                    <p>F1-Score</p>
+                    <h2 id="aiF1">0%</h2>
+                </div>
+            </div>
+
+            <p><strong>AI Categories:</strong> <span id="aiCategories">Loading...</span></p>
+        </section>
+        <!-- AI MODEL PERFORMANCE CHART -->
+        <section class="reports-section">
+            <h2>AI Model Performance Comparison</h2>
+            <p>Comparison of the four AI classification evaluation metrics.</p>
+
+            <div style="width: 100%; height: 350px; margin: 20px auto;">
+                <canvas id="aiPerformanceChart"></canvas>
+            </div>
+
+            <p id="aiChartMessage">Loading AI performance chart...</p>
+        </section>
+        
+        <!-- AI CONFUSION MATRIX -->
+        <section class="reports-section" id="confusion-matrix-section">
+            <h2>AI Confusion Matrix</h2>
+
+            <p>
+                This matrix compares actual complaint categories
+                with AI-predicted categories.
+            </p>
+
+            <div class="matrix-summary">
+                <strong>Total Evaluation Samples:</strong>
+                <span id="matrixTotal">Loading...</span>
+            </div>
+
+            <div class="matrix-container">
+                <table id="confusionMatrixTable">
+                    <tbody>
+                        <tr>
+                            <td>Loading confusion matrix...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="matrix-legend">
+                <span class="legend-correct">Correct prediction</span>
+                <span class="legend-incorrect">Incorrect prediction</span>
+                <span class="legend-zero">Zero predictions</span>
+            </div>
+
+            <p id="matrixMessage"></p>
+        </section>
+
+        <!-- AI CATEGORY PERFORMANCE -->
+        <section class="reports-section" id="category-performance-section">
+
+            <h2>AI Performance by Complaint Category</h2>
+
+            <p>
+                Evaluation of AI classification performance
+                for each network complaint category.
+            </p>
+
+            <div class="matrix-container">
+                <table id="categoryPerformanceTable">
+                    <thead>
+                        <tr>
+                            <th>Complaint Category</th>
+                            <th>Precision</th>
+                            <th>Recall</th>
+                            <th>F1-Score</th>
+                            <th>Samples</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        <tr>
+                            <td colspan="5">Loading category performance...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h3 style="margin-top: 30px;">
+                Category F1-Score Comparison
+            </h3>
+
+            <div style="width: 100%; height: 350px; margin-top: 20px;">
+                <canvas id="categoryPerformanceChart"></canvas>
+            </div>
+
+            <p id="categoryPerformanceMessage"></p>
+
+        </section>
+
+
+
+        <section class="reports-section">
+            <h2>Network Problem Distribution</h2>
+            <p>Distribution of customer network complaints by AI category.</p>
+            <div style="max-width: 600px; height: 350px; margin: 20px auto;">
+                <canvas id="problemChart"></canvas>
+            </div>
+            <p id="chartMessage">Loading problem analytics...</p>
+        </section>
+
+        <section class="reports-section">
+            <h2>Network Complaint Trends</h2>
+            <p>Monitor how customer network complaints change over time.</p>
+
+            <div style="margin: 20px 0;">
+                <label for="periodFilter">Select Reporting Period:</label>
+                <select id="periodFilter" onchange="loadReportTrends(this.value)">
+                    <option value="daily">Daily</option>
+                    <option value="weekly">Weekly</option>
+                    <option value="monthly">Monthly</option>
+                </select>
+            </div>
+
+            <div style="width: 100%; height: 350px; margin: 20px auto;">
+                <canvas id="trendsChart"></canvas>
+            </div>
+            <p id="trendsMessage">Loading network trends...</p>
+        </section>
+
+        <section class="reports-section map-section">
+            <h2>Network Problem Locations</h2>
+            <p>Geographical distribution of customer network complaints.</p>
+            <div id="networkMap"></div>
+            <p id="mapMessage">Loading map locations...</p>
+        </section>
+
+        <section class="reports-section" id="reports">
+            <h2>Network Problem Reports</h2>
+            <p id="message">Loading reports...</p>
+            <div class="table-container">
+                <table>
+                    
+                    <thead>
+                        <tr>
+                        <th>ID</th>
+                        <th>Reported Problem</th>
+                        <th>Description</th>
+                        <th>AI Prediction</th>
+                        <th>AI Confidence</th>
+                        <th>AI Review Recommendation</th>
+                        <th>Verified Category</th>
+                        <th>Administrator Review</th>
+                        <th>Network</th>
+                        <th>Signal</th>
+                        <th>Location</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                        <th>Action</th>
+                    </tr>
+                    </thead>
+                    <tbody id="reportsTable"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        // --------------------------------------------------
+        // 1. MAP INITIALIZATION
+        // --------------------------------------------------
+        const ETHIOPIA_CENTER = [9.145, 40.4897];
+        const ETHIOPIA_ZOOM = 6;
+
+        const networkMap = L.map("networkMap").setView(
+            ETHIOPIA_CENTER,
+            ETHIOPIA_ZOOM
+        );
+
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+            attribution: "&copy; OpenStreetMap contributors",
+            maxZoom: 19
+        }).addTo(networkMap);
+
+        const reportMarkers = L.layerGroup().addTo(networkMap);
+        const hotspotLayer = L.layerGroup().addTo(networkMap);
+
+        // Leaflet needs this when its container has finished rendering.
+        setTimeout(() => networkMap.invalidateSize(), 200);
+
+        // --------------------------------------------------
+        // 2. INDIVIDUAL REPORT MARKERS
+        // --------------------------------------------------
+        function displayReportLocations(reports) {
+            reportMarkers.clearLayers();
+
+            const mapMessage = document.getElementById("mapMessage");
+            let locationCount = 0;
+
+            reports.forEach(report => {
+                if (report.latitude == null || report.longitude == null) return;
+
+                const latitude = Number(report.latitude);
+                const longitude = Number(report.longitude);
+
+                if (
+                    !Number.isFinite(latitude) ||
+                    !Number.isFinite(longitude) ||
+                    latitude < -90 || latitude > 90 ||
+                    longitude < -180 || longitude > 180
+                ) {
+                    return;
+                }
+
+                const marker = L.marker([latitude, longitude]);
+                const popup = document.createElement("div");
+
+                const title = document.createElement("strong");
+                title.textContent = "Report #" + report.id;
+
+                const issue = document.createElement("p");
+                issue.textContent = "Problem: " + (report.issue_type || "Unknown");
+
+                const prediction = document.createElement("p");
+                prediction.textContent =
+                    "AI Prediction: " + (report.ai_category || "Not classified");
+
+                const status = document.createElement("p");
+                status.textContent = "Status: " + (report.status || "Pending");
+
+                const description = document.createElement("p");
+                description.textContent =
+                    "Description: " + (report.description || "No description");
+
+                popup.append(title, issue, prediction, status, description);
+                marker.bindPopup(popup);
+                marker.addTo(reportMarkers);
+                locationCount++;
+            });
+
+            mapMessage.textContent = locationCount === 0
+                ? "No reports with GPS coordinates are available."
+                : locationCount + " report location(s) displayed on the map.";
+
+            networkMap.invalidateSize();
+        }
+
+        // --------------------------------------------------
+        // 3. AI HOTSPOTS
+        // --------------------------------------------------
+        async function loadHotspots() {
+            const mapMessage = document.getElementById("mapMessage");
+            hotspotLayer.clearLayers();
+
+            try {
+                const response = await fetch("/api/ai/hotspots");
+                const result = await response.json();
+
+                if (!response.ok || result.success !== true) {
+                    throw new Error(result.message || "Unable to load hotspots.");
+                }
+
+                if (!result.hotspot_count || !Array.isArray(result.hotspots)) {
+                    mapMessage.textContent =
+                        "No hotspots detected yet. More nearby reports are needed.";
+                    return;
+                }
+
+                result.hotspots.forEach(hotspot => {
+                    const latitude = Number(
+                        hotspot.center?.latitude ?? hotspot.center?.lat
+                    );
+                    const longitude = Number(
+                        hotspot.center?.longitude ?? hotspot.center?.lon
+                    );
+
+                    if (
+                        !Number.isFinite(latitude) ||
+                        !Number.isFinite(longitude) ||
+                        latitude < -90 || latitude > 90 ||
+                        longitude < -180 || longitude > 180
+                    ) {
+                        console.warn("Skipping hotspot with invalid center:", hotspot);
+                        return;
+                    }
+
+                    const center = [latitude, longitude];
+                    const radiusMeters = Number(result.radius_km || 2) * 1000;
+
+                    const circle = L.circle(center, {
+                        radius: radiusMeters,
+                        color: "#e53935",
+                        fillColor: "#ef5350",
+                        fillOpacity: 0.20,
+                        weight: 2
+                    });
+
+                    const marker = L.circleMarker(center, {
+                        radius: 9,
+                        color: "#b71c1c",
+                        fillColor: "#e53935",
+                        fillOpacity: 1,
+                        weight: 2
+                    });
+
+                    let categoryText = "Not available";
+                    if (Array.isArray(hotspot.categories)) {
+                        categoryText = hotspot.categories.join(", ") || "Not available";
+                    } else if (
+                        hotspot.categories &&
+                        typeof hotspot.categories === "object"
+                    ) {
+                        categoryText =
+                            Object.keys(hotspot.categories).join(", ") || "Not available";
+                    }
+
+                    const popup = document.createElement("div");
+                    const heading = document.createElement("strong");
+                    heading.textContent =
+                        "AI Network Hotspot #" + (Number(hotspot.cluster_id) + 1);
+
+                    const count = document.createElement("p");
+                    count.textContent = "Reports: " + (hotspot.report_count ?? 0);
+
+                    const categories = document.createElement("p");
+                    categories.textContent = "Problem categories: " + categoryText;
+
+                    popup.append(heading, count, categories);
+                    circle.bindPopup(popup);
+                    marker.bindPopup(popup);
+                    circle.addTo(hotspotLayer);
+                    marker.addTo(hotspotLayer);
+                });
+
+                mapMessage.textContent =
+                    result.hotspot_count + " AI hotspot(s) detected from " +
+                    result.total_reports + " GPS reports.";
+            } catch (error) {
+                console.error("Hotspot loading error:", error);
+                mapMessage.textContent =
+                    "Unable to load AI hotspots: " + error.message;
+            }
+        }
+
+        // --------------------------------------------------
+        // 4. PROBLEM DISTRIBUTION DOUGHNUT CHART
+        // --------------------------------------------------
+        let problemChart = null;
+
+        async function loadProblemDistribution() {
+            const chartMessage = document.getElementById("chartMessage");
+
+            try {
+                const response = await fetch("/api/analytics/problem-distribution");
+                const result = await response.json();
+
+                if (!response.ok || result.success !== true) {
+                    throw new Error(result.message || "Unable to load analytics.");
+                }
+
+                const distribution = Array.isArray(result.distribution)
+                    ? result.distribution
+                    : [];
+
+                const labels = distribution.map(item => item.category || "Unknown");
+                const values = distribution.map(item => Number(item.count) || 0);
+                const canvas = document.getElementById("problemChart");
+
+                if (problemChart) problemChart.destroy();
+
+                if (distribution.length === 0) {
+                    chartMessage.textContent = "No problem distribution data is available yet.";
+                    return;
+                }
+
+                problemChart = new Chart(canvas, {
+                    type: "doughnut",
+                    data: {
+                        labels,
+                        datasets: [{
+                            label: "Number of Reports",
+                            data: values,
+                            backgroundColor: [
+                                "#2563eb", "#ef4444", "#f59e0b",
+                                "#10b981", "#8b5cf6", "#06b6d4"
+                            ],
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { position: "bottom" },
+                            tooltip: {
+                                callbacks: {
+                                    label: context =>
+                                        context.label + ": " + context.raw + " reports"
+                                }
+                            }
+                        }
+                    }
+                });
+
+                chartMessage.textContent =
+                    "Total reports analyzed: " + result.total_reports;
+            } catch (error) {
+                chartMessage.textContent = "Chart error: " + error.message;
+                console.error("Analytics error:", error);
+            }
+        }
+
+        // --------------------------------------------------
+        // 5. REPORT TRENDS LINE CHART
+        // FIX: pass the selected daily/weekly/monthly period
+        // to the Flask endpoint as a query parameter.
+        // --------------------------------------------------
+        let trendsChart = null;
+
+        async function loadReportTrends(period) {
+            const trendsMessage = document.getElementById("trendsMessage");
+            const selectedPeriod =
+                period || document.getElementById("periodFilter").value || "daily";
+
+            trendsMessage.textContent = "Loading " + selectedPeriod + " trends...";
+
+            try {
+                const query = new URLSearchParams({ period: selectedPeriod });
+                const response = await fetch(
+                    "/api/analytics/report-trends?" + query.toString()
+                );
+                const result = await response.json();
+
+                if (!response.ok || result.success !== true) {
+                    throw new Error(result.message || "Unable to load report trends.");
+                }
+
+                const trends = Array.isArray(result.trends) ? result.trends : [];
+                const labels = trends.map(item => item.date);
+                const values = trends.map(item => Number(item.count) || 0);
+                const canvas = document.getElementById("trendsChart");
+
+                if (trendsChart) trendsChart.destroy();
+
+                if (trends.length === 0) {
+                    trendsMessage.textContent =
+                        "No trend data is available for this period yet.";
+                    return;
+                }
+
+                trendsChart = new Chart(canvas, {
+                    type: "line",
+                    data: {
+                        labels,
+                        datasets: [{
+                            label: "Network Reports (" + selectedPeriod + ")",
+                            data: values,
+                            borderColor: "#2563eb",
+                            backgroundColor: "rgba(37, 99, 235, 0.15)",
+                            borderWidth: 3,
+                            fill: true,
+                            tension: 0.3,
+                            pointRadius: 6,
+                            pointHoverRadius: 9
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: { precision: 0 },
+                                title: {
+                                    display: true,
+                                    text: "Number of Reports"
+                                }
+                            },
+                            x: {
+                                title: {
+                                    display: true,
+                                    text: "Reporting Period (" + selectedPeriod + ")"
+                                }
+                            }
+                        },
+                        plugins: {
+                            legend: { display: true, position: "top" }
+                        }
+                    }
+                });
+
+                trendsMessage.textContent =
+                    "Total reports analyzed: " + result.total_reports +
+                    " | Period: " + selectedPeriod;
+            } catch (error) {
+                trendsMessage.textContent = "Trends chart error: " + error.message;
+                console.error("Trends loading error:", error);
+            }
+        }
+
+        // --------------------------------------------------
+        // 6. LOAD AI MODEL EVALUATION
+        // --------------------------------------------------
+        async function loadAIEvaluation() {
+            const info = document.getElementById("aiModelInfo");
+
+            try {
+                const response = await fetch("/api/ai/evaluation");
+                const result = await response.json();
+
+                if (!response.ok || result.success !== true) {
+                    throw new Error(
+                        result.message || "Unable to load AI evaluation."
+                    );
+                }
+
+                const metrics = result.evaluation;
+
+                document.getElementById("trainingExamples").textContent =
+                    result.training_examples;
+
+                document.getElementById("categoryCount").textContent =
+                    result.number_of_categories;
+
+                document.getElementById("aiAccuracy").textContent =
+                    Number(metrics.accuracy).toFixed(2) + "%";
+
+                document.getElementById("aiPrecision").textContent =
+                    Number(metrics.precision).toFixed(2) + "%";
+
+                document.getElementById("aiRecall").textContent =
+                    Number(metrics.recall).toFixed(2) + "%";
+
+                document.getElementById("aiF1").textContent =
+                    Number(metrics.f1_score).toFixed(2) + "%";
+
+                document.getElementById("aiCategories").textContent =
+                    Array.isArray(result.categories)
+                        ? result.categories.join(", ")
+                        : "Unavailable";
+
+                info.textContent = "Model: " + result.model;
+                // Draw AI performance comparison chart
+                const aiCanvas = document.getElementById("aiPerformanceChart");
+
+                if (window.aiPerformanceChart instanceof Chart) {
+                    window.aiPerformanceChart.destroy();
+                }
+
+                window.aiPerformanceChart = new Chart(aiCanvas, {
+                    type: "bar",
+                    data: {
+                        labels: ["Accuracy", "Precision", "Recall", "F1-Score"],
+                        datasets: [{
+                            label: "Performance (%)",
+                            data: [
+                                Number(metrics.accuracy),
+                                Number(metrics.precision),
+                                Number(metrics.recall),
+                                Number(metrics.f1_score)
+                            ],
+                            backgroundColor: [
+                                "#2563eb",
+                                "#10b981",
+                                "#f59e0b",
+                                "#8b5cf6"
+                            ],
+                            borderRadius: 6
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                max: 100,
+                                title: {
+                                    display: true,
+                                    text: "Performance (%)"
+                                }
+                            }
+                        },
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        }
+                    }
+                });
+
+                document.getElementById("aiChartMessage").textContent =
+                    "AI model performance based on cross-validation.";
+
+            } catch (error) {
+                info.textContent = "AI evaluation error: " + error.message;
+                console.error("AI evaluation error:", error);
+            }
+        }
+
+
+        // --------------------------------------------------
+        // 6. LOAD REPORTS AND UPDATE DASHBOARD
+        // --------------------------------------------------
+        
+async function loadReports() {
+    const message = document.getElementById("message");
+    const table = document.getElementById("reportsTable");
+    const refreshButton = document.getElementById("refreshButton");
+
+    message.textContent = "Loading reports...";
+    table.replaceChildren();
+
+    refreshButton.disabled = true;
+    refreshButton.textContent = "Loading...";
+
+    try {
+        // 1. Fetch reports from Flask API
+        const response = await fetch("/api/reports");
+        const result = await response.json();
+
+        if (!response.ok || result.success !== true) {
+            throw new Error(result.message || "Unable to load reports.");
+        }
+
+        const reports = Array.isArray(result.reports)
+            ? result.reports
+            : [];
+
+        // 2. Update dashboard statistics
+        document.getElementById("totalReports").textContent =
+            reports.length;
+
+        document.getElementById("pendingReports").textContent =
+            reports.filter(report =>
+                (report.status || "Pending").toLowerCase() === "pending"
+            ).length;
+
+        document.getElementById("resolvedReports").textContent =
+            reports.filter(report =>
+                (report.status || "").toLowerCase() === "resolved"
+            ).length;
+
+        // 3. Calculate AI confidence statistics
+        let highConfidenceCount = 0;
+        let needsReviewCount = 0;
+        let lowConfidenceCount = 0;
+
+        reports.forEach(report => {
+            if (report.ai_confidence == null) return;
+
+            const confidence = Number(report.ai_confidence);
+
+            if (!Number.isFinite(confidence)) return;
+
+            if (confidence >= 70) {
+                highConfidenceCount++;
+            } else if (confidence >= 40) {
+                needsReviewCount++;
+            } else {
+                lowConfidenceCount++;
+            }
+        });
+
+        document.getElementById("highConfidenceReports").textContent =
+            highConfidenceCount;
+
+        document.getElementById("needsReviewReports").textContent =
+            needsReviewCount;
+
+        document.getElementById("lowConfidenceReports").textContent =
+            lowConfidenceCount;
+
+        // 4. Handle empty reports
+        if (reports.length === 0) {
+            message.textContent = "No reports have been submitted yet.";
+        } else {
+            message.textContent = reports.length + " report(s) found.";
+        }
+
+        // 5. Build the reports table
+        reports.forEach(report => {
+            const row = document.createElement("tr");
+
+            const location =
+                report.latitude != null && report.longitude != null
+                    ? report.latitude + ", " + report.longitude
+                    : "Not provided";
+
+            const confidence = report.ai_confidence != null
+                ? Number(report.ai_confidence)
+                : null;
+
+            let reviewStatus = "Unavailable";
+
+            if (confidence !== null && Number.isFinite(confidence)) {
+                if (confidence >= 70) {
+                    reviewStatus = "High Confidence";
+                } else if (confidence >= 40) {
+                    reviewStatus = "Needs Review";
+                } else {
+                    reviewStatus = "Low Confidence";
+                }
+            }
+
+            const values = [
+                report.id,
+                report.issue_type || "Unknown",
+                report.description || "No description",
+                report.ai_category || "Not classified",
+                confidence !== null && Number.isFinite(confidence)
+                    ? confidence.toFixed(1) + "%"
+                    : "Unavailable",
+                reviewStatus,
+                report.verified_category || "Not reviewed",
+                report.ai_review_status || "Pending",
+                report.network_type || "Unknown",
+                report.signal_dbm != null
+                    ? report.signal_dbm + " dBm"
+                    : "Unavailable",
+                location,
+                report.status || "Pending",
+                report.created_at || "Unknown"
+            ];
+
+            // 6. Create table cells
+            values.forEach((value, index) => {
+                const cell = document.createElement("td");
+                cell.textContent = String(value);
+
+                if (index === 5) {
+                    if (value === "High Confidence") {
+                        cell.className = "ai-high-confidence";
+                    } else if (value === "Needs Review") {
+                        cell.className = "ai-needs-review";
+                    } else if (value === "Low Confidence") {
+                        cell.className = "ai-low-confidence";
+                    }
+                }
+
+                if (index === 11) {
+                    const status = String(value).toLowerCase();
+
+                    if (status === "resolved") {
+                        cell.className = "status-resolved";
+                    } else if (status === "in progress") {
+                        cell.className = "status-progress";
+                    } else {
+                        cell.className = "status-pending";
+                    }
+                }
+
+                row.appendChild(cell);
+            });
+
+            // 7. Create administrator action controls
+            const actionCell = document.createElement("td");
+
+            // AI category review dropdown
+            const categorySelect = document.createElement("select");
+
+            const categories = [
+                "Slow Internet",
+                "Weak Network Signal",
+                "No Network",
+                "Frequent Disconnection",
+                "Unable to Make Calls"
+            ];
+
+            categories.forEach(category => {
+                const option = document.createElement("option");
+                option.value = category;
+                option.textContent = category;
+
+                if (
+                    category ===
+                    (report.verified_category || report.ai_category)
+                ) {
+                    option.selected = true;
+                }
+
+                categorySelect.appendChild(option);
+            });
+
+            // Save AI review button
+            const reviewButton = document.createElement("button");
+
+            reviewButton.textContent =
+                report.ai_review_status === "Reviewed"
+                    ? "Update Review"
+                    : "Save Review";
+
+            reviewButton.onclick = async function () {
+                reviewButton.disabled = true;
+                reviewButton.textContent = "Saving...";
+
+                try {
+                    const reviewResponse = await fetch(
+                        "/api/reports/" + report.id + "/review",
+                        {
+                            method: "PUT",
+                            headers: {
+                                "Content-Type": "application/json"
+                            },
+                            body: JSON.stringify({
+                                verified_category: categorySelect.value
+                            })
+                        }
+                    );
+
+                    const reviewResult = await reviewResponse.json();
+
+                    if (!reviewResponse.ok || !reviewResult.success) {
+                        throw new Error(
+                            reviewResult.message || "AI review failed."
+                        );
+                    }
+
+                    alert(
+                        "Report #" + report.id +
+                        " reviewed successfully."
+                    );
+
+                    await loadReports();
+
+                } catch (error) {
+                    alert("Review error: " + error.message);
+                    reviewButton.disabled = false;
+                    reviewButton.textContent = "Save Review";
+                }
+            };
+
+            // Report status dropdown
+            const statusSelect = document.createElement("select");
+
+            const statuses = [
+                "Pending",
+                "In Progress",
+                "Resolved"
+            ];
+
+            statuses.forEach(status => {
+                const option = document.createElement("option");
+                option.value = status;
+                option.textContent = status;
+
+                if (
+                    status.toLowerCase() ===
+                    (report.status || "Pending").toLowerCase()
+                ) {
+                    option.selected = true;
+                }
+
+                statusSelect.appendChild(option);
+            });
+
+            // Update status button
+            const updateButton = document.createElement("button");
+            updateButton.textContent = "Update";
+
+            updateButton.onclick = async function () {
+                updateButton.disabled = true;
+                updateButton.textContent = "Updating...";
+
+                try {
+                    const updateResponse = await fetch(
+                        "/api/reports/" + report.id + "/status",
+                        {
+                            method: "PUT",
+                            headers: {
+                                "Content-Type": "application/json"
+                            },
+                            body: JSON.stringify({
+                                status: statusSelect.value
+                            })
+                        }
+                    );
+
+                    const updateResult = await updateResponse.json();
+
+                    if (!updateResponse.ok || !updateResult.success) {
+                        throw new Error(
+                            updateResult.message || "Status update failed."
+                        );
+                    }
+
+                    alert(
+                        "Report #" + report.id +
+                        " status updated to " + statusSelect.value
+                    );
+
+                    await loadReports();
+
+                } catch (error) {
+                    alert("Error: " + error.message);
+                    updateButton.disabled = false;
+                    updateButton.textContent = "Update";
+                }
+            };
+
+            // Add controls to action column
+            actionCell.append(
+                categorySelect,
+                document.createElement("br"),
+                reviewButton,
+                document.createElement("br"),
+                document.createElement("br"),
+                statusSelect,
+                document.createTextNode(" "),
+                updateButton
+            );
+
+            row.appendChild(actionCell);
+
+            // Add completed row to table
+            table.appendChild(row);
+
+        }); // IMPORTANT: Close reports.forEach() here!
+
+        // 8. Display report locations on the map
+        displayReportLocations(reports);
+
+        // 9. Load analytics independently
+        // These functions have their own error handling.
+        await Promise.allSettled([
+            loadAIEvaluation(),
+            loadConfusionMatrix(),
+            loadCategoryPerformance(),
+            loadProblemDistribution(),
+            loadReportTrends(
+                document.getElementById("periodFilter").value
+            ),
+            loadHotspots()
+        ]);
+
+    } catch (error) {
+        message.textContent = "Error: " + error.message;
+        console.error("Report loading error:", error);
+
+    } finally {
+        refreshButton.disabled = false;
+        refreshButton.textContent = "Refresh Reports";
+    }
+}
+        
+// =========================================
+// LOAD AI CONFUSION MATRIX
+// =========================================
+
+async function loadConfusionMatrix() {
+
+    const table = document.getElementById("confusionMatrixTable");
+    const total = document.getElementById("matrixTotal");
+    const message = document.getElementById("matrixMessage");
+
+    try {
+
+        const response = await fetch("/api/ai/confusion-matrix");
+
+        if (!response.ok) {
+            throw new Error("Unable to load confusion matrix.");
+        }
+
+        const result = await response.json();
+
+        if (!result.success) {
+            throw new Error(result.message || "Confusion matrix failed.");
+        }
+
+        const labels = result.labels;
+        const matrix = result.matrix;
+
+        total.textContent = result.total_samples;
+
+        // Clear previous table
+        table.replaceChildren();
+
+        // Create table header
+        const thead = document.createElement("thead");
+        const headerRow = document.createElement("tr");
+
+        const corner = document.createElement("th");
+        corner.textContent = "Actual / Predicted";
+        headerRow.appendChild(corner);
+
+        labels.forEach(label => {
+
+            const th = document.createElement("th");
+            th.textContent = label;
+
+            headerRow.appendChild(th);
+
+        });
+
+        thead.appendChild(headerRow);
+        table.appendChild(thead);
+
+        // Create table body
+        const tbody = document.createElement("tbody");
+
+        labels.forEach((label, rowIndex) => {
+
+            const row = document.createElement("tr");
+
+            const rowHeader = document.createElement("td");
+            rowHeader.textContent = label;
+            rowHeader.className = "row-label";
+
+            row.appendChild(rowHeader);
+
+            matrix[rowIndex].forEach((value, colIndex) => {
+
+                const cell = document.createElement("td");
+                cell.textContent = value;
+
+                if (rowIndex === colIndex) {
+                    cell.className = "matrix-correct";
+                } else if (value > 0) {
+                    cell.className = "matrix-incorrect";
+                } else {
+                    cell.className = "matrix-zero";
+                }
+
+                row.appendChild(cell);
+
+            });
+
+            tbody.appendChild(row);
+
+        });
+
+        table.appendChild(tbody);
+
+        message.textContent =
+            "Confusion matrix successfully loaded.";
+
+    } catch (error) {
+
+        message.textContent =
+            "Confusion matrix error: " + error.message;
+
+        console.error("Confusion matrix error:", error);
+
+    }
+}
+
+// =========================================
+// LOAD CATEGORY PERFORMANCE
+// =========================================
+
+async function loadCategoryPerformance() {
+
+    const tableBody = document.querySelector(
+        "#categoryPerformanceTable tbody"
+    );
+
+    const message = document.getElementById(
+        "categoryPerformanceMessage"
+    );
+
+    try {
+
+        const response = await fetch(
+            "/api/ai/category-performance"
+        );
+
+        if (!response.ok) {
+            throw new Error(
+                "Unable to load category performance."
+            );
+        }
+
+        const result = await response.json();
+
+        if (!result.success) {
+            throw new Error(
+                result.message || "Evaluation failed."
+            );
+        }
+
+        const categories = result.categories;
+
+        // Clear old table rows
+        tableBody.replaceChildren();
+
+        // Populate table
+        categories.forEach(item => {
+
+            const row = document.createElement("tr");
+
+            const values = [
+                item.category,
+                item.precision + "%",
+                item.recall + "%",
+                item.f1_score + "%",
+                item.support
+            ];
+
+            values.forEach(value => {
+
+                const cell = document.createElement("td");
+                cell.textContent = value;
+
+                row.appendChild(cell);
+
+            });
+
+            tableBody.appendChild(row);
+
+        });
+
+        // Draw chart
+        const canvas = document.getElementById(
+            "categoryPerformanceChart"
+        );
+
+        if (
+            window.categoryPerformanceChart &&
+            typeof window.categoryPerformanceChart.destroy === "function"
+        ) {
+            window.categoryPerformanceChart.destroy();
+        }
+        window.categoryPerformanceChart = null;
+
+        window.categoryPerformanceChart = new Chart(canvas, {
+
+            type: "bar",
+
+            data: {
+                labels: categories.map(
+                    item => item.category
+                ),
+
+                datasets: [{
+                    label: "F1-Score (%)",
+
+                    data: categories.map(
+                        item => Number(item.f1_score)
+                    ),
+
+                    backgroundColor: [
+                        "#2563eb",
+                        "#ef4444",
+                        "#10b981",
+                        "#f59e0b",
+                        "#8b5cf6"
+                    ],
+
+                    borderRadius: 6
+                }]
+            },
+
+            options: {
+
+                responsive: true,
+                maintainAspectRatio: false,
+
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100,
+                        title: {
+                            display: true,
+                            text: "F1-Score (%)"
+                        }
+                    }
+                },
+
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                }
+            }
+
+        });
+
+        message.textContent =
+            "Category performance loaded successfully. Total samples: "
+            + result.total_samples;
+
+    } catch (error) {
+
+        message.textContent =
+            "Category performance error: " + error.message;
+
+        console.error(error);
+
+    }
+}
+
+
+        // Initial dashboard load.
+        loadReports();
+    </script>
+</body>
+</html>
