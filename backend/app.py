@@ -47,6 +47,7 @@ CORS(app)
 # MYSQL DATABASE CONNECTION
 # ==========================================
 
+
 def get_connection():
     db_host = os.getenv("DB_HOST", "localhost")
 
@@ -59,18 +60,23 @@ def get_connection():
         "connection_timeout": 20,
     }
 
-    # Enable TLS certificate verification for TiDB Cloud.
-    if db_host != "localhost" and db_host != "127.0.0.1":
+    # Enable TLS certificate verification for remote databases.
+    if db_host not in ("localhost", "127.0.0.1"):
+        base_dir = os.path.dirname(os.path.abspath(__file__))
+
+        ssl_ca_path = os.getenv(
+            "DB_SSL_CA",
+            os.path.join(base_dir, "certs", "isrgrootx1.pem")
+        )
+
         connection_config.update({
-            "ssl_ca": os.getenv(
-                "DB_SSL_CA",
-                "certs/isrgrootx1.pem"
-            ),
+            "ssl_ca": ssl_ca_path,
             "ssl_verify_cert": True,
             "ssl_verify_identity": True,
         })
 
     return mysql.connector.connect(**connection_config)
+
 
 # ==========================================
 # MOBILE USER AUTHENTICATION
