@@ -1,7 +1,8 @@
 import os
 import mysql.connector
 from functools import wraps
-
+import cloudinary
+import cloudinary.uploader
 from flask import (
     Flask, jsonify, request, render_template,
     redirect, url_for, session, flash
@@ -29,6 +30,13 @@ from hotspot_service import detect_hotspots
 
 
 app = Flask(__name__)
+# Cloudinary configuration
+cloudinary.config(
+    cloud_name=os.environ.get("CLOUDINARY_CLOUD_NAME"),
+    api_key=os.environ.get("CLOUDINARY_API_KEY"),
+    api_secret=os.environ.get("CLOUDINARY_API_SECRET"),
+    secure=True
+)
 app.config["SECRET_KEY"] = os.environ.get(
     "FLASK_SECRET_KEY",
     "development-only-change-this-secret-before-deployment"
@@ -386,7 +394,6 @@ def mobile_login():
 
 @app.route("/api/profile", methods=["GET"])
 def mobile_profile():
-
     user_id = get_authenticated_user()
 
     if user_id is None:
@@ -404,7 +411,12 @@ def mobile_profile():
 
         cursor.execute(
             """
-            SELECT id, full_name, email, created_at
+            SELECT
+                id,
+                full_name,
+                email,
+                created_at,
+                profile_photo_url
             FROM users
             WHERE id = %s
             """,
@@ -444,6 +456,122 @@ def mobile_profile():
         if connection and connection.is_connected():
             connection.close()
 
+@app.route("/api/profile/photo", methods=["POST"])
+def upload_profile_photo():
+    user_id = get_authenticated_user()
+
+    if user_id is None:
+        return jsonify({
+            "success": False,
+            "message": "Authentication required or token expired."
+        }), 401
+
+    photo = request.files.get("photo")
+
+    if photo is None or not photo.filename:
+        return jsonify({
+            "success": False,
+            "message": "Please select a profile photo."
+        }), 400
+
+    allowed_types = {
+        "image/jpeg",
+        "image/png",
+        "image/webp"
+    }
+
+    if photo.mimetype not in allowed_types:
+        return jsonify({
+            "success": False,
+            "message": "Only JPG, PNG, and WebP images are allowed."
+        }), 400
+
+    photo.stream.seek(0, 2)
+    file_size = photo.stream.tell()
+    photo.stream.seek(0)
+
+    if file_size > 5 * 1024 * 1024:
+        return jsonify({
+            "success": False,
+            "message": "Photo size must not exceed 5 MB."
+        }), 400
+
+    connection = None
+    cursor = None
+
+    try:
+        if not all([
+            os.environ.get("CLOUDINARY_CLOUD_NAME"),
+            os.environ.get("CLOUDINARY_API_KEY"),
+            os.environ.get("CLOUDINARY_API_SECRET")
+        ]):
+            return jsonify({
+                "success": False,
+                "message": "Photo storage is not configured."
+            }), 503
+
+        upload_result = cloudinary.uploader.upload(
+            photo,
+            folder="ethionet/profile_photos",
+            public_id=f"user_{user_id}",
+            overwrite=True,
+            invalidate=True,
+            resource_type="image",
+            allowed_formats=["jpg", "jpeg", "png", "webp"],
+            transformation=[
+                {
+                    "width": 512,
+                    "height": 512,
+                    "crop": "limit",
+                    "quality": "auto",
+                    "fetch_format": "auto"
+                }
+            ]
+        )
+
+        photo_url = upload_result.get("secure_url")
+
+        if not photo_url:
+            raise Exception("Cloudinary did not return an image URL.")
+
+        connection = get_connection()
+        cursor = connection.cursor()
+
+        cursor.execute(
+            """
+            UPDATE users
+            SET profile_photo_url = %s
+            WHERE id = %s
+            """,
+            (photo_url, user_id)
+        )
+
+        connection.commit()
+
+        return jsonify({
+            "success": True,
+            "message": "Profile photo updated successfully.",
+            "profile_photo_url": photo_url
+        }), 200
+
+    except Exception:
+        app.logger.exception("Profile photo upload failed")
+
+        if connection:
+            connection.rollback()
+
+        return jsonify({
+            "success": False,
+            "message": "Unable to upload profile photo. Please try again."
+        }), 500
+
+    finally:
+        if cursor:
+            cursor.close()
+
+        if connection and connection.is_connected():
+            connection.close()
+            
 # ==========================================
 # MOBILE USER REPORTS
 # ==========================================
@@ -751,6 +879,7 @@ def get_map_reports():
             SELECT
                 id,
                 issue_type,
+                description,
                 latitude,
                 longitude,
                 network_type,
