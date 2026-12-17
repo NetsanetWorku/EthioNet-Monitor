@@ -1470,9 +1470,7 @@ def mobile_network_predictions():
 
 @app.route("/", methods=["GET"])
 def home():
-    return jsonify({
-        "message": "EthioNet Monitor API is running!"
-    })
+    return render_template("index.html")
 
 
 # ==========================================

@@ -1,0 +1,157 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EthioNet | A Better Connected Ethiopia</title>
+    <meta name="description" content="EthioNet is an AI-powered crowdsourced mobile network quality monitoring and fault reporting system for Ethiopia.">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: Arial, sans-serif;
+            color: #172b4d;
+            background: #f4f8fc;
+            line-height: 1.6;
+        }
+        header {
+            background: white;
+            padding: 18px 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 12px #00000010;
+        }
+        .logo { color: #0878d1; font-size: 26px; font-weight: bold; }
+        nav a {
+            color: #334155;
+            text-decoration: none;
+            margin-left: 22px;
+            font-weight: 600;
+        }
+        .hero {
+            padding: 100px 8%;
+            text-align: center;
+            color: white;
+            background: linear-gradient(120deg, #0755a5, #078fcb);
+        }
+        .hero h1 { font-size: clamp(36px, 6vw, 58px); margin-bottom: 18px; }
+        .hero p { max-width: 750px; margin: auto; font-size: 18px; }
+        .button {
+            display: inline-block;
+            margin-top: 28px;
+            padding: 13px 26px;
+            border-radius: 8px;
+            background: white;
+            color: #0878d1;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        section { padding: 65px 8%; }
+        .section-title { text-align: center; margin-bottom: 35px; }
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 22px;
+        }
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 14px;
+            box-shadow: 0 5px 20px #0000000b;
+        }
+        .card h3 { color: #0878d1; margin-bottom: 10px; }
+        .about { text-align: center; background: white; }
+        .about p { max-width: 850px; margin: auto; }
+        footer {
+            padding: 25px;
+            text-align: center;
+            color: white;
+            background: #102b4e;
+        }
+        @media(max-width: 650px) {
+            header { flex-direction: column; gap: 12px; }
+            nav a { margin: 0 7px; font-size: 13px; }
+            .hero { padding: 70px 6%; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="logo">EthioNet</div>
+    <nav>
+        <a href="#home">Home</a>
+        <a href="#about">About</a>
+        <a href="#features">Features</a>
+        <a href="#technology">Technology</a>
+    </nav>
+</header>
+
+<main>
+    <section class="hero" id="home">
+        <h1>A Better Connected Ethiopia</h1>
+        <p>
+            An AI-powered crowdsourced mobile network quality
+            monitoring and fault reporting system for Ethio Telecom.
+        </p>
+        <a class="button" href="#features">Explore EthioNet</a>
+    </section>
+
+    <section class="about" id="about">
+        <div class="section-title">
+            <h2>About EthioNet</h2>
+        </div>
+        <p>
+            EthioNet helps mobile users report network problems,
+            monitor their network experience and understand
+            reported connectivity issues through maps and analytics.
+            It uses artificial intelligence to assist in classifying
+            complaints and identifying areas with concentrated reports.
+        </p>
+    </section>
+
+    <section id="features">
+        <div class="section-title">
+            <h2>Our Key Features</h2>
+            <p>Tools for understanding mobile network experiences.</p>
+        </div>
+        <div class="cards">
+            <div class="card">
+                <h3>AI Complaint Classification</h3>
+                <p>Automatically categorizes reported network problems.</p>
+            </div>
+            <div class="card">
+                <h3>Network Fault Reporting</h3>
+                <p>Allows users to submit network complaints with location information.</p>
+            </div>
+            <div class="card">
+                <h3>Network Hotspot Maps</h3>
+                <p>Displays areas with concentrations of reported network problems.</p>
+            </div>
+            <div class="card">
+                <h3>Analytics and Insights</h3>
+                <p>Summarizes reported issues, trends and network experiences.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="about" id="technology">
+        <div class="section-title">
+            <h2>Technology Behind EthioNet</h2>
+        </div>
+        <p>
+            Flutter · Python · Flask · MySQL ·
+            Machine Learning · OpenStreetMap
+        </p>
+    </section>
+</main>
+
+<footer>
+    <p>EthioNet — A Better Connected Ethiopia</p>
+    <p>Developed by Netsanet W</p>
+    <p>© 2026 EthioNet Monitor</p>
+</footer>
+
+</body>
+</html>
